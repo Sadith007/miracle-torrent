@@ -27,7 +27,15 @@ try { Object.assign(settings, JSON.parse(fs.readFileSync(SETTINGS, 'utf8'))) } c
 const saveSettings = () => fs.writeFileSync(SETTINGS, JSON.stringify(settings, null, 2))
 
 // Filled in by the desktop app (main.js).
-export const desktop = { version: null, pickFolder: null, update: null, updateAction: null }
+export const desktop = { version: null, pickFolder: null, update: null, updateAction: null, notice: null }
+
+// A magnet link or .torrent file opened from outside the app.
+export async function addExternal (target) {
+  try {
+    await add(target.startsWith('magnet:') ? target : fs.readFileSync(target))
+    desktop.notice = null
+  } catch (e) { desktop.notice = { id: Date.now(), text: e.message } }
+}
 
 // Extra public trackers find more peers. The engine skips them for private torrents.
 const TRACKERS = [
@@ -115,6 +123,7 @@ app.get('/api/torrents', (req, res) => res.json({
   uploadLimit: settings.uploadLimit,
   version: desktop.version,
   update: desktop.update,
+  notice: desktop.notice,
   torrents: [...items.values()].map(view)
 }))
 

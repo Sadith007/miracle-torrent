@@ -49,7 +49,15 @@
       "owner": "sadith007",
       "repo": "miracle-torrent",
       "releaseType": "release"
-    }
+    },
+    "fileAssociations": [
+      {
+        "ext": "torrent",
+        "name": "Torrent file",
+        "description": "Torrent file",
+        "role": "Viewer"
+      }
+    ]
   },
   "devDependencies": {
     "electron": "^45.7.0",

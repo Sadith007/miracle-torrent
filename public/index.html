@@ -27,6 +27,11 @@
   .row{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:center}
   .opts{margin-top:14px}
   select{padding:4px 6px;border:1px solid var(--line);border-radius:6px;background:var(--card);color:var(--ink);font:inherit}
+  nav{display:flex;gap:6px;margin-top:16px;border-bottom:1px solid var(--line);padding-bottom:8px}
+  nav button.on{background:var(--accent);border-color:var(--accent);color:#fff}
+  h2{font-size:16px;margin:18px 0 8px}
+  a{color:var(--accent)}
+  .site{margin:0 0 10px}
   .row button{padding:4px 10px;font-size:13px}
 </style>
 </head>
@@ -36,6 +41,12 @@
     <div><h1>Miracle Torrent</h1><div class="muted" id="dir"></div></div>
     <div><button id="change">Change folder</button> <button id="folder">Open folder</button></div>
   </div>
+  <nav>
+    <button data-tab="downloads" class="on">Downloads</button>
+    <button data-tab="sites">Websites</button>
+    <button data-tab="about">About</button>
+  </nav>
+  <section id="downloads">
   <div class="row opts">
     <label class="muted">Upload limit
       <select id="limit">
@@ -56,6 +67,26 @@
   <input type="file" id="file" accept=".torrent" multiple hidden>
   <div id="msg" role="alert"></div>
   <div id="list"></div>
+  </section>
+  <section id="sites" hidden>
+    <h2>Operating systems</h2>
+    <p class="site"><a href="https://ubuntu.com/download/alternative-downloads" target="_blank" rel="noopener">Ubuntu</a><br><span class="muted">Official Ubuntu torrents</span></p>
+    <p class="site"><a href="https://www.debian.org/CD/torrent-cd/" target="_blank" rel="noopener">Debian</a><br><span class="muted">Official Debian images</span></p>
+    <p class="site"><a href="https://torrent.fedoraproject.org/" target="_blank" rel="noopener">Fedora</a><br><span class="muted">Official Fedora torrents</span></p>
+    <p class="site"><a href="https://fosstorrents.com/" target="_blank" rel="noopener">FOSS Torrents</a><br><span class="muted">Free and open-source software</span></p>
+    <h2>Videos, music and books</h2>
+    <p class="site"><a href="https://archive.org/" target="_blank" rel="noopener">Internet Archive</a><br><span class="muted">Choose items marked public domain or openly licensed</span></p>
+    <p class="site"><a href="https://webtorrent.io/free-torrents" target="_blank" rel="noopener">WebTorrent free torrents</a><br><span class="muted">Open movies, good for testing</span></p>
+    <p class="site"><a href="https://bt.etree.org/" target="_blank" rel="noopener">etree</a><br><span class="muted">Live concerts from artists who allow sharing</span></p>
+    <h2>Research data</h2>
+    <p class="site"><a href="https://academictorrents.com/" target="_blank" rel="noopener">Academic Torrents</a><br><span class="muted">Datasets and papers; check each licence</span></p>
+  </section>
+  <section id="about" hidden>
+    <h2>Miracle Torrent <span id="aboutver"></span></h2>
+    <p>A torrent downloader by Miracle Data.</p>
+    <p><a href="https://miracle-data.xyz" target="_blank" rel="noopener">miracle-data.xyz</a></p>
+    <p class="muted">Other peers can see your IP address. Only download and share content you have the right to.</p>
+  </section>
 </main>
 <script>
 const $ = id => document.getElementById(id)
@@ -101,7 +132,15 @@ $('update').onclick = () => post('/api/update')
 
 function el (tag, cls, text) { const n = document.createElement(tag); if (cls) n.className = cls; if (text != null) n.textContent = text; return n }
 
+for (const b of document.querySelectorAll('nav button')) {
+  b.onclick = () => {
+    for (const other of document.querySelectorAll('nav button')) other.classList.toggle('on', other === b)
+    for (const s of document.querySelectorAll('section')) s.hidden = s.id !== b.dataset.tab
+  }
+}
+
 let last = ''
+let notice = 0
 async function refresh () {
   let data
   try { data = await (await fetch('/api/torrents')).json() } catch { return }
@@ -111,6 +150,8 @@ async function refresh () {
   $('dir').textContent = 'Saving to ' + data.dir
   $('limit').value = String(data.uploadLimit)
   $('app').hidden = !data.version
+  $('aboutver').textContent = data.version ? 'v' + data.version : ''
+  if (data.notice && data.notice.id !== notice) { notice = data.notice.id; $('msg').textContent = data.notice.text }
   $('ver').textContent = 'v' + data.version + (data.update ? ' · ' + data.update.text : '')
   $('update').textContent = data.update?.state === 'ready' ? 'Restart and update' : 'Check for updates'
   $('update').disabled = data.update?.state === 'busy'
