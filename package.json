@@ -1,0 +1,66 @@
+{
+  "name": "miracle-torrent",
+  "version": "1.1.0",
+  "type": "module",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "start": "electron .",
+    "dist": "electron-builder --win --x64 --publish never",
+    "release": "electron-builder --win --x64 --publish always"
+  },
+  "dependencies": {
+    "electron-updater": "^6.8.11",
+    "express": "^5.3.0",
+    "parse-torrent": "^11.0.24",
+    "webtorrent": "^3.0.21"
+  },
+  "main": "main.js",
+  "description": "Torrent downloader",
+  "author": "Miracle Data",
+  "build": {
+    "appId": "xyz.miracle-data.torrent",
+    "productName": "Miracle Torrent",
+    "npmRebuild": false,
+    "files": [
+      "main.js",
+      "server.js",
+      "icon.png",
+      "public/**",
+      "package.json"
+    ],
+    "asarUnpack": [
+      "**/*.node"
+    ],
+    "win": {
+      "target": [
+        "nsis"
+      ],
+      "artifactName": "Miracle-Torrent-Setup.${ext}"
+    },
+    "nsis": {
+      "oneClick": true,
+      "perMachine": false,
+      "createDesktopShortcut": true
+    },
+    "publish": {
+      "provider": "github",
+      "owner": "sadith007",
+      "repo": "miracle-torrent",
+      "releaseType": "release"
+    }
+  },
+  "devDependencies": {
+    "electron": "^45.7.0",
+    "electron-builder": "^26.18.0"
+  },
+  "allowScripts": {
+    "electron": true,
+    "electron-winstaller": true,
+    "node-datachannel": true,
+    "utp-native": true,
+    "bufferutil": true,
+    "utf-8-validate": true
+  }
+}
